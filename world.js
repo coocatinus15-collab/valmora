@@ -94,17 +94,20 @@ window.buildWorld = function (THREE, track, renderer, scene, Bag, TX) {
         o *= 1. - .97 * bx(e, vec2(.115, hw - .012), .035); o *= 1. - .74 * bx(e, vec2(.20, hw + .01), .13); o *= 1. - .34 * bx(e, vec2(.34, hw + .10), .30); } return o; } vec2 gN; ${grassFn}
     // peinture aux couleurs du drapeau belge et bandes bleues, là où le satellite les montre ; m = mètres depuis la ligne blanche
     float zone(float s, float a, float b, float r){ return smoothstep(a, a + r, s) * (1. - smoothstep(b - r, b, s)); }
-    vec4 paint(float s, float m, float sd, float w){
-      vec3 Y = vec3(.60,.40,.030), R = vec3(.42,.028,.022), B = vec3(.055,.165,.215); vec4 o = vec4(0.);
-      #define PB(col, x0, x1) o = mix(o, vec4(col, 1.), smoothstep(x0 - w, x0 + w, m) * (1. - smoothstep(x1 - w, x1 + w, m)))
+    // motif relevé sur les photos : rouge bordé de rose, blanc, jaune ; x va de 0 (côté piste) à 1
+    vec4 flag(float x, float w){ vec3 Y = vec3(.68,.44,.018), R = vec3(.40,.018,.022), K = vec3(.52,.13,.13), H = vec3(.64,.62,.54); vec4 o = vec4(0.);
+      #define PB(col, x0, x1) o = mix(o, vec4(col, 1.), smoothstep(x0 - w, x0 + w, x) * (1. - smoothstep(x1 - w, x1 + w, x)))
+      PB(R, .06, .13); PB(K, .24, .53); PB(R, .29, .48); PB(H, .53, .62); PB(Y, .62, .78); PB(H, .78, .81); PB(Y, .81, .94); return o; }
+    vec4 paint(float s, float m, float sd, float w){ vec3 G = vec3(.012,.27,.13), B = vec3(.022,.085,.32); vec4 o = vec4(0.); float z, W, x;
       if (sd < 0.) {
-        float z = zone(s, 915., 1095., 90.), y = zone(s, 940., 1100., 70.); if (z > 0.) { PB(Y, 1.5 + 4.4 * z, 1.5 + 4.4 * z + 15. * y); PB(R, 1.5, 1.5 + 4.2 * z); }
-        z = zone(s, 1085., 1270., 45.); if (z > 0.) { float x1 = mix(19., 6.5, smoothstep(1110., 1260., s)); if (fract(m / 3.4) < .62) PB(B, 2.6 + 6. * (1. - z), x1); }
-        z = zone(s, 6500., 6650., 30.); if (z > 0.) { PB(Y, 1.5 + 3.8 * z, 1.5 + 17. * z); PB(R, 1.5, 1.5 + 3.6 * z); }
+        z = zone(s, 190., 250., 22.); if (z > 0.) { x = m; PB(G, 1.5, 1.5 + 11. * z); }
+        z = zone(s, 1075., 1285., 60.); if (z > 0.) { W = mix(20., 9., smoothstep(1110., 1270., s)); x = m; PB(B, 1.6 + 8. * (1. - z), 1.6 + 8. * (1. - z) + W * z); }
+        z = zone(s, 900., 1130., 95.); if (z > 0.) { W = 1.5 + 20. * z; vec4 f = flag((m - 1.5) / W, w / W); o = mix(o, f, f.a); }
+        z = zone(s, 6490., 6655., 45.); if (z > 0.) { W = 1.5 + 17. * z; o = flag((m - 1.5) / W, w / W); }
       } else {
-        float z = zone(s, 1115., 1375., 50.); if (z > 0.) { float y1 = mix(14.5, 2.2, smoothstep(1235., 1365., s)); PB(Y, 1.5, 1.5 + y1 * z); PB(R, 1.7 + y1 * z, 1.7 + y1 * z + 5.5 * z); }
-        z = zone(s, 6550., 6655., 25.); if (z > 0.) { if (fract(m / 3.4) < .62) PB(B, 1.6, 12. * z); }
-        z = zone(s, 6662., 6826., 25.); if (z > 0.) { PB(Y, 1.5, 1.5 + 12.5 * z); PB(R, 1.7 + 12.5 * z, 1.7 + 17. * z); }
+        z = zone(s, 1105., 1385., 85.); if (z > 0.) { W = 1.5 + mix(23., 11., smoothstep(1230., 1370., s)) * z; o = flag(1. - (m - 1.5) / W, w / W); }
+        z = zone(s, 6555., 6655., 30.); if (z > 0.) { x = m; PB(G, 1.6, 14. * z); }
+        z = zone(s, 6660., 6830., 40.); if (z > 0.) { W = 1.5 + 18. * z; o = flag(1. - (m - 1.5) / W, w / W); }
       } return o; }
     float band(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }`, `
     { float d = vL.x, a = abs(d), s = vL.y, w = max(fwidth(d), .004) * .8, ws = max(fwidth(s), .004) * .8; vec2 W = vW.xz;
@@ -185,7 +188,7 @@ window.buildWorld = function (THREE, track, renderer, scene, Bag, TX) {
   const wallT = canvas(2048, 512, (g, w, h) => {
     BR.forEach(([t, b, f], k) => { const x = (k % 4) * 512, y = k < 4 ? 0 : 128; g.fillStyle = b; g.fillRect(x, y, 512, 128); g.fillStyle = f; g.font = `800 96px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 256, y + 68); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y, 3, 128); });
     g.fillStyle = '#aeb3b6'; g.fillRect(0, 256, w, 128); for (let k = 0; k < 3; k++) { const y = 262 + k * 41, q = g.createLinearGradient(0, y, 0, y + 36); q.addColorStop(0, '#d5d9da'); q.addColorStop(0.35, '#8d9396'); q.addColorStop(0.55, '#c3c8ca'); q.addColorStop(1, '#6d7376'); g.fillStyle = q; g.fillRect(0, y, w, 36); g.fillStyle = '#3c4144'; g.fillRect(0, y + 36, w, 5); } for (let x = 0; x < w; x += 128) { g.fillStyle = '#565c60'; g.fillRect(x, 256, 10, 128); }
-    for (let x = 0; x < w; x += 64) for (let r = 0; r < 4; r++) { g.fillStyle = r === 0 ? (Math.floor(x / 128) % 2 ? '#d8d5cd' : '#b8261c') : r === 1 ? '#3a3b3d' : '#2c2d2f'; g.fillRect(x, 384 + r * 32, 64, 32); const q = g.createLinearGradient(x, 0, x + 64, 0); q.addColorStop(0, 'rgba(0,0,0,.55)'); q.addColorStop(0.5, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = q; g.fillRect(x, 384 + r * 32, 64, 32); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, 384 + r * 32 + 28, 64, 4); }
+    for (let x = 0; x < w; x += 64) for (let r = 0; r < 4; r++) { g.fillStyle = Math.floor(x / 256) % 2 ? '#ffd21c' : '#cf1d20'; g.fillRect(x, 384 + r * 32, 64, 32); const q = g.createLinearGradient(x, 0, x + 64, 0); q.addColorStop(0, 'rgba(0,0,0,.3)'); q.addColorStop(0.5, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.3)'); g.fillStyle = q; g.fillRect(x, 384 + r * 32, 64, 32); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, 384 + r * 32 + 28, 64, 4); }
     for (let k = 0; k < 900; k++) { const x = Math.random() * w, y = Math.random() * h; g.fillStyle = `rgba(${40 + Math.random() * 30 | 0},36,28,${Math.random() * 0.10})`; g.fillRect(x, y, 2 + Math.random() * 60, 3 + Math.random() * 22); } for (let r = 0; r < 4; r++) { const q = g.createLinearGradient(0, r * 128 + 70, 0, r * 128 + 128); q.addColorStop(0, 'rgba(50,42,30,0)'); q.addColorStop(1, 'rgba(50,42,30,.5)'); g.fillStyle = q; g.fillRect(0, r * 128 + 70, w, 58); }
   }); wallT.wrapS = THREE.RepeatWrapping;
   const zoneBoards = i => Math.abs(T.k[i]) > 0.005 || i * T.ds > T.length - 330 || i * T.ds < 420;
@@ -201,9 +204,9 @@ window.buildWorld = function (THREE, track, renderer, scene, Bag, TX) {
     }
     const mk = (p, u, ix) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
     const w = new THREE.Mesh(mk(p, u, ix), new THREE.MeshStandardMaterial({ map: wallT, color: '#b4b6b8', roughness: 0.55, side: THREE.DoubleSide })); w.castShadow = w.receiveShadow = true; scene.add(w);
-    const ft = canvas(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.strokeStyle = 'rgba(70,76,82,.9)'; g.lineWidth = 3; for (let k = 0; k <= 128; k += 21.33) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 128); g.moveTo(0, k); g.lineTo(128, k); g.stroke(); } }); ft.wrapS = ft.wrapT = THREE.RepeatWrapping;
+    const ft = canvas(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.strokeStyle = 'rgba(52,84,74,.9)'; g.lineWidth = 3; for (let k = 0; k <= 128; k += 21.33) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 128); g.moveTo(0, k); g.lineTo(128, k); g.stroke(); } }); ft.wrapS = ft.wrapT = THREE.RepeatWrapping;
     const f = new THREE.Mesh(mk(fp, fu, fi), new THREE.MeshBasicMaterial({ map: ft, transparent: true, side: THREE.DoubleSide, depthWrite: false })); f.renderOrder = 6; scene.add(f);
-    inst(new THREE.CylinderGeometry(0.05, 0.05, 4.1, 5), new THREE.MeshStandardMaterial({ color: '#6c7479', roughness: 0.5, metalness: 0.4 }), posts); }
+    inst(new THREE.CylinderGeometry(0.05, 0.05, 4.1, 5), new THREE.MeshStandardMaterial({ color: '#3c5f55', roughness: 0.6, metalness: 0.2 }), posts); }
 
   // --- forêt : arbres photographiés, toujours tournés vers la caméra ; leur ombre est projetée face au soleil
   const RECT = []; for (let k = 0; k < 5; k++) RECT.push([819 * k, 0, 819, 1024]); RECT.push([0, 1024, 819, 1024], [819, 1024, 819, 1024]); for (let k = 0; k < 4; k++) RECT.push([1638 + 480 * k, 1024, 480, 1024]); RECT.push([3558, 1024, 538, 512], [3558, 1536, 538, 512]);   // 0-6 feuillus, 7-10 épicéas, 11-12 buissons
@@ -235,8 +238,8 @@ window.buildWorld = function (THREE, track, renderer, scene, Bag, TX) {
       const w = h * r[2] / r[3], fl = rnd() < 0.5; c.p.push(x, y - 0.25, z, h); const u = (r[0] + 2) / 4096, du = (r[2] - 4) / 4096, v = 1 - (r[1] + r[3] - 1) / 2048; c.r.push(fl ? u + du : u, v, fl ? -du : du, (r[3] - 4) / 2048); c.c.push(rr(0.8, 1.2) * (k > 10 ? 0.8 : k > 6 ? 1.15 : 1), w, k > 10 ? 1 : 0.999 * (k > 6 ? 0 : rnd()));
       [x, y, z].forEach((q, j) => { c.lo[j] = Math.min(c.lo[j], q - 9); c.hi[j] = Math.max(c.hi[j], q + (j === 1 ? h : 9)); }); if (sh) c.near = true; };
     const blocked = (x, z) => busy.some(b => (x - b[0]) ** 2 + (z - b[1]) ** 2 < b[2] * b[2]);
-    const pick = (x, z) => { const s = vnoise(x * 0.007 + 60, z * 0.007 + 60, 9999, 92) + rr(-0.12, 0.12); if (s > 0.42) return 7 + Math.floor(rnd() * 4); const g = vnoise(x * 0.011 + 20, z * 0.011 + 90, 9999, 95) + rr(-0.22, 0.22); return g < 0.32 ? (rnd() < 0.6 ? 3 : 2) : g < 0.5 ? (rnd() < 0.5 ? 0 : 2) : g < 0.62 ? (rnd() < 0.55 ? 6 : 0) : g < 0.78 ? (rnd() < 0.6 ? 1 : 5) : 4; };
-    const tryAdd = (x, z, min, sh) => { const q = trackDist(x, z); if (q.e < min || blocked(x, z) || meadow(x, z)) return; const k = pick(x, z), h = k > 6 ? rr(17, 30) : rr(14, 23); add(x, z, k, h, ground(x, z, q), sh); };
+    const pick = (x, z) => { const s = vnoise(x * 0.007 + 60, z * 0.007 + 60, 9999, 92) + rr(-0.12, 0.12); if (s > 0.35) return 7 + Math.floor(rnd() * 4); const g = vnoise(x * 0.011 + 20, z * 0.011 + 90, 9999, 95) + rr(-0.22, 0.22); return g < 0.32 ? (rnd() < 0.6 ? 3 : 2) : g < 0.5 ? (rnd() < 0.5 ? 0 : 2) : g < 0.62 ? (rnd() < 0.55 ? 6 : 0) : g < 0.78 ? (rnd() < 0.6 ? 1 : 5) : 4; };
+    const tryAdd = (x, z, min, sh) => { const q = trackDist(x, z); if (q.e < min || blocked(x, z) || (meadow(x, z) && (kind(x, z) !== 2 || rnd() < 0.5))) return; const k = pick(x, z), h = k > 6 ? rr(17, 30) : rr(14, 23); add(x, z, k, h, ground(x, z, q), sh); };
     for (let i = 0; i < n; i += 2) for (const sd of [1, -1]) { const w = (sd > 0 ? T.wallR : T.wallL)[i], F = (sd > 0 ? T.freeR : T.freeL)[i];
       for (const [a, b, p] of [[10.5, 14, 1], [14, 19, 1], [19, 27, 1], [27, 38, 1], [38, 52, 0.9], [52, 80, 0.8], [80, 118, 0.55]]) { if (rnd() > p) continue; const d = w + rr(a, b); if (d > F + 45) continue; const j = rr(-3, 3); tryAdd(T.x[i] - T.tz[i] * d * sd + T.tx[i] * j, T.z[i] + T.tx[i] * d * sd + T.tz[i] * j, 10, a < 20); } }
     // sous-bois : buissons et jeunes arbres en lisière, sur plusieurs rangs

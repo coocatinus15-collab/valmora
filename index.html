@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Valmora, course de monoplace</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#10181a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Valmora">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<link rel="stylesheet" href="polices/polices.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+<canvas id="gl" aria-label="Vue de la course"></canvas>
+<div id="vignette"></div>
+
+<div id="hud" hidden>
+  <div id="times">
+    <div id="lap">0:00.0</div>
+    <div id="delta"></div>
+    <dl><dt>Meilleur</dt><dd id="best">–</dd><dt>Dernier</dt><dd id="last">–</dd></dl>
+  </div>
+  <div id="dash">
+    <div id="revs"></div>
+    <div id="nums"><b id="gear">N</b><span><b id="speed">0</b><i>km/h</i></span></div>
+  </div>
+  <div id="corner">
+    <canvas id="map" width="240" height="160"></canvas>
+    <div><button id="bCam" aria-label="Changer de caméra"><svg viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  </div>
+  <div id="tyres" aria-label="Température des pneus"></div>
+  <div id="note" role="status"></div>
+  <button id="bReset" hidden>Remettre en piste</button>
+  <div id="place"></div>
+  <div id="steer" aria-label="Direction : glissez à gauche ou à droite"><i class="rail"></i><i class="dose" id="doseS"></i><span class="grip" id="knob"><svg viewBox="0 0 28 28"><path d="M8.5 8 3 14l5.5 6M19.5 8 25 14l-5.5 6"/></svg></span></div>
+  <div id="pedal" aria-label="Pédale : glissez vers le haut pour accélérer, vers le bas pour freiner"><i class="rail"></i><i class="dose" id="doseP"></i><b class="g">Gaz</b><b class="f">Frein</b><span class="grip" id="pknob"><svg viewBox="0 0 28 28"><path d="M8 8.5 14 3l6 5.5M8 19.5 14 25l6-5.5"/></svg></span></div>
+</div>
+
+<div id="menu" class="sheet" hidden>
+  <div class="in">
+    <h1>Valmora</h1>
+    <p id="sub">Spa-Francorchamps : sept kilomètres de forêt ardennaise, une monoplace, et le chrono à battre.</p>
+    <div id="modes" role="radiogroup" aria-label="Aides à la conduite"></div>
+    <p id="modeTxt"></p>
+    <button id="bGo">Prendre le départ</button>
+    <div class="row"><button id="oLine" aria-pressed="true">Trajectoire</button><button id="oSound" aria-pressed="true">Son</button><button id="bRestart" hidden>Recommencer</button></div>
+    <p id="record"></p>
+  </div>
+</div>
+
+<div id="load"><h1>Valmora</h1><div id="bar"><i></i></div><p id="loadTxt">Préparation du circuit</p></div>
+
+</div>
+
+<script src="three-0.170.0.js"></script>
+<script src="spa-data.js"></script>
+<script src="track.js"></script>
+<script src="physics.js"></script>
+<script src="decor.js"></script>
+<script src="world.js"></script>
+<script src="car-ao.js"></script>
+<script src="car.js"></script>
+<script src="sound.js"></script>
+<script src="post.js"></script>
+<script src="game.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

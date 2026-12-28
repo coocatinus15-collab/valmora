@@ -1,0 +1,14 @@
+Moteur 3D : three.js 0.170.0 (MIT, © three.js authors)
+Tracé : coordonnées issues de bacinger/f1-circuits (MIT, © 2019-2025 Tomislav Bacinger)
+Arbres et ciel : modélisés et calculés pour le jeu
+Photos d'herbe et de sous-bois : HDRI Haven / Texture Haven, aujourd'hui Poly Haven (CC0)
+Voiture, écurie et marques : inventées. Aucun nom ni logo officiel.
+
+Circuit (version 5)
+- Bâtiments, parkings, forêts, routes et barrières : © contributeurs OpenStreetMap, licence ODbL, via Overture Maps Foundation.
+- Axe et largeur de la piste : TUMFTM racetrack-database (Technische Universität München), licence LGPL-3.0, recalés sur les coordonnées GPS.
+- Altitudes : Copernicus DEM GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni dans le cadre de COPERNICUS par l'Union européenne et l'ESA ; relief lointain : SRTM, NASA.
+
+Couleurs du sol (ground.webp) : contient des données Copernicus Sentinel-2 modifiées (étés 2023 à 2026), Agence spatiale européenne.
+
+Police : Saira Condensed, SIL Open Font License 1.1, via Google Fonts.

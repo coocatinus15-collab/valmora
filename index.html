@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="polices/polices.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="app.css">
+<script>if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)document.documentElement.classList.add('app')</script>
 </head>
 <body>
 <div id="app">
@@ -47,7 +48,7 @@
 <div id="menu" class="sheet" hidden>
   <div class="in">
     <h1>Valmora</h1>
-    <p id="sub">Spa-Francorchamps : sept kilomètres de forêt ardennaise, une monoplace, et le chrono à battre.</p>
+    <p id="sub">Spa-Francorchamps : sept kilomètres, et le chrono à battre.</p>
     <div id="modes" role="radiogroup" aria-label="Aides à la conduite"></div>
     <p id="modeTxt"></p>
     <button id="bGo">Prendre le départ</button>
@@ -71,6 +72,11 @@
 <script src="sound.js"></script>
 <script src="post.js"></script>
 <script src="game.js"></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>
+for(const d of [300,800,1500,3000])setTimeout(()=>dispatchEvent(new Event('resize')),d);
+if('serviceWorker' in navigator){const w=navigator.serviceWorker,had=!!w.controller;let done=false;
+w.addEventListener('controllerchange',()=>{const v=window.valmora;if(had&&!done&&(!v||v.state==='menu'&&document.getElementById('bRestart').hidden)){done=true;location.reload()}});
+w.register('sw.js').catch(()=>{})}
+</script>
 </body>
 </html>

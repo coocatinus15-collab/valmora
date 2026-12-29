@@ -1,7 +1,4 @@
-/* Version écran d'accueil : téléphone tenu droit, le jeu est tourné de 90°, donc les marges de l'encoche aussi */
-#app.turned #times{left:max(14px,env(safe-area-inset-top))}
-#app.turned #tyres{left:max(16px,env(safe-area-inset-top))}
-#app.turned #steer{left:max(34px,env(safe-area-inset-top))}
-#app.turned #corner{right:max(12px,env(safe-area-inset-bottom))}
-#app.turned #pedal{right:max(34px,env(safe-area-inset-bottom))}
-#app.turned .in{padding-left:max(34px,env(safe-area-inset-top))}
+/* Jeu lancé depuis l'écran d'accueil : iOS ouvre une page trop courte d'une barre d'état (bande vide en bas).
+   Un document aussi haut que l'écran, sans overflow:hidden, la fait agrandir ; le jeu se recale sur « resize ». */
+html.app,html.app body{overflow:visible;height:100vh}
+html.app{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}

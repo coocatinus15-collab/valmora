@@ -51,7 +51,7 @@
 
   // --- état du jeu
   const car = new Physics.Car(track), snd = new Sound(), inp = { steer: 0, thr: 0, brk: 0, reverse: false };
-  const MODES = { assist: 'Freinage automatique avant les virages et direction guidée : poussez la pédale vers le haut et accompagnez les courbes.', sport: 'À vous de freiner et de tourner. L’antipatinage et l’antiblocage évitent les tête-à-queue.', pilot: 'Presque aucune aide : l’arrière décroche si vous brusquez la voiture. Dosez la pédale au millimètre.' };
+  const MODES = { assist: 'Freinage automatique avant les virages et direction guidée : poussez la pédale vers le haut et accompagnez les courbes.', sport: 'À vous de freiner et de tourner. La voiture reste stable, et un filet de sécurité freine si vous arrivez beaucoup trop vite.', pilot: 'Aucun filet au freinage et très peu d’aide : l’arrière glisse si vous brusquez la voiture. Dosez la pédale.' };
   let mode = MODES[store.get('mode')] ? store.get('mode') : 'assist', showLine = store.get('line', true), state = 'menu', cam = 0, resumeTo = null; snd.on = store.get('sound', true);
   let best = null, lap = null, last = null, lights = 0, stuck = 0, noteT = 0, wrong = 0;
   const fmt = (t, d = 3) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + s.toFixed(d).padStart(d + 3, '0'); };
@@ -88,7 +88,7 @@
   let kSteer = 0;
   function readInput(dt) {
     const [g, b] = pads(), kt = (keys.ArrowRight || 0) - (keys.ArrowLeft || 0); kSteer += clamp(kt - kSteer, -dt * 3.5, dt * 3.5);
-    const t = Math.abs(kSteer) > 0.01 ? kSteer : Math.sign(sVal) * Math.abs(sVal) ** (1.35 + 0.6 * clamp(car.speed / 90, 0, 1)); inp.steer += (t - inp.steer) * Math.min(1, dt * 18);
+    const t = Math.abs(kSteer) > 0.01 ? kSteer : Physics.CURVE(sVal, car.speed); inp.steer += (t - inp.steer) * Math.min(1, dt * 18);
     const gt = keys.ArrowUp ? 1 : g, bt = keys.ArrowDown ? 1 : b; inp.thr += clamp(gt - inp.thr, -dt * 9, dt * 5); inp.brk += clamp(bt - inp.brk, -dt * 10, dt * 7); inp.reverse = !!bt && car.vx < 0.6 && !gt && state === 'race';
   }
 

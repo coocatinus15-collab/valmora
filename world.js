@@ -89,7 +89,7 @@ window.buildWorld = function (THREE, track, renderer, scene, Bag, TX) {
     // la voiture assombrit la piste sous son fond plat et autour de chaque pneu : c'est ce qui la pose au sol
     float bx(vec2 p, vec2 h, float b){ vec2 q = 1. - smoothstep(h - b, h + b, abs(p)); return q.x * q.y; }
     float contact(vec2 w){ vec2 q = w - uCar.xy; if (dot(q, q) > 16.) return 1.; vec2 l = vec2(q.x * uCar.z + q.y * uCar.w, -q.x * uCar.w + q.y * uCar.z); float z = abs(l.y), o = 1.;
-      o *= 1. - .90 * bx(vec2(l.x + .45, z), vec2(1.72, .72), .17); o *= 1. - .30 * bx(vec2(l.x + .3, z), vec2(2.3, .95), .55); o *= 1. - .42 * bx(vec2(l.x - 2.72, z), vec2(.30, .86), .24);
+      o *= 1. - .90 * bx(vec2(l.x + .45, z), vec2(1.72, .72), .17); o *= 1. - .30 * bx(vec2(l.x + .3, z), vec2(2.3, .95), .55); o *= 1. - .42 * bx(vec2(l.x - 2.6, z), vec2(.32, .88), .22);
       for (int k = 0; k < 4; k++) { float f = k < 2 ? 1. : 0., sd = k == 0 || k == 2 ? -1. : 1.; vec2 e = l - vec2(mix(-1.62, 1.93, f), sd * mix(.77, .80, f)); float a = uSteer * f, c = cos(a), s = sin(a); e = vec2(e.x * c + e.y * s, -e.x * s + e.y * c); float hw = mix(.205, .16, f);
         o *= 1. - .97 * bx(e, vec2(.115, hw - .012), .035); o *= 1. - .74 * bx(e, vec2(.20, hw + .01), .13); o *= 1. - .34 * bx(e, vec2(.34, hw + .10), .30); } return o; } vec2 gN; ${grassFn}
     // peinture aux couleurs du drapeau belge et bandes bleues, là où le satellite les montre ; m = mètres depuis la ligne blanche

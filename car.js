@@ -88,17 +88,18 @@ window.buildCar = function (THREE) {
     poly(WHITE, [-1.08, 0.36], [-1.46, 0.52], [-1.86, 1.2], [-1.81, 1.2], [-1.42, 0.54], [-1.03, 0.38]);
     poly(TEAL, [3.1, 0.255], [2.2, 0.27], [1.2, 0.30], [0.4, 0.22], [0.4, 0.245], [1.2, 0.335], [2.2, 0.30], [3.1, 0.275]);
     poly(WHITE, [3.1, 0.27], [2.78, 0.27], [2.62, 0.5], [3.1, 0.5]);
+    poly(INK, [0.5, 0], [0.5, 0.4], [0.1, 0.36], [-0.5, 0.29], [-1.1, 0.36], [-1.1, 0]); poly(TEAL, [0.5, 0.4], [0.1, 0.36], [-0.5, 0.29], [-1.08, 0.36], [-1.08, 0.385], [-0.5, 0.315], [0.1, 0.385], [0.5, 0.425]); poly(INK, [0.75, 0.6], [0.75, 0.72], [-0.3, 0.72], [-0.3, 0.63]);
     // lignes de panneaux, ouïes de refroidissement, vis et ombrage du bas de caisse
     g.strokeStyle = 'rgba(20,14,0,.42)'; g.lineWidth = 2; for (const L of [[[2.55, .15], [2.5, .5]], [[1.35, .12], [1.32, .66]], [[.62, .1], [.6, .68]], [[-.28, .5], [-.34, 1.05]], [[-.95, .3], [-1.0, .98]], [[-1.0, .62], [-.3, .72]], [[2.5, .33], [1.35, .36]], [[-.1, .2], [-.12, .62]]]) { g.beginPath(); L.forEach(q => g.lineTo(X(q[0]), Y(q[1]))); g.stroke(); }
     g.fillStyle = 'rgba(10,10,12,.85)'; for (let k = 0; k < 7; k++) { const x = -0.72 - k * 0.055; g.beginPath(); g.moveTo(X(x), Y(0.56)); g.lineTo(X(x - 0.03), Y(0.56)); g.lineTo(X(x - 0.075), Y(0.475)); g.lineTo(X(x - 0.045), Y(0.475)); g.fill(); }
     g.fillStyle = 'rgba(0,0,0,.4)'; for (const [x, y] of [[2.5, .3], [2.5, .42], [1.34, .3], [1.33, .55], [.61, .2], [.6, .6], [-.97, .5], [-.98, .8], [-.3, .62], [-.33, .9]]) { g.beginPath(); g.arc(X(x), Y(y), 3, 0, 7); g.fill(); }
     { const q = g.createLinearGradient(0, Y(0.05), 0, Y(0.5)); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 2048, 512); }
     const txt = (s, x, y, h, c, it = 1) => { g.save(); g.translate(X(x), Y(y)); if (it) g.transform(1, 0, side ? 0.18 : -0.18, 1, 0, 0); g.fillStyle = c; g.font = `800 ${h}px "Saira Condensed","Arial Narrow",Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, 0); g.restore(); };
-    txt('SOLANE', -0.42, 0.385, 88, INK); txt('71', -1.02, 0.76, 118, INK); txt('MARÉA', 1.25, 0.44, 52, INK); txt('71', 2.2, 0.375, 52, INK); txt('KORVAL', -0.62, 0.9, 40, INK); txt('VÉLANE', 1.75, 0.5, 26, INK); txt('LUMÉO', 0.95, 0.56, 30, INK); txt('BRISE 33', 0.2, 0.53, 26, INK);
+    txt('SOLANE', -0.36, 0.47, 84, INK); txt('71', -1.02, 0.76, 118, INK); txt('MARÉA', 1.25, 0.44, 52, INK); txt('71', 2.2, 0.335, 48, INK); txt('KORVAL', -0.62, 0.9, 40, INK); txt('VÉLANE', 1.72, 0.39, 26, INK); txt('LUMÉO', 0.95, 0.5, 30, INK); txt('BRISE 33', 0.2, 0.53, 26, INK);
     g.restore();
   }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, map: tex, color: '#d6d6d6', roughness: 0.5, metalness: 0, clearcoat: 0.42, clearcoatRoughness: 0.12, envMapIntensity: 0.92 });
+  const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, map: tex, color: '#d6d6d6', roughness: 0.5, metalness: 0, clearcoat: 0.32, clearcoatRoughness: 0.16, envMapIntensity: 0.78 });
   const wc = document.createElement('canvas'); wc.width = wc.height = 64; { const q = wc.getContext('2d'); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const v = (x + y) % 4 < 2; const r = q.createLinearGradient(x * 8, y * 8, x * 8 + (v ? 8 : 0), y * 8 + (v ? 0 : 8)); r.addColorStop(0, '#9a9a9a'); r.addColorStop(0.5, '#fff'); r.addColorStop(1, '#8a8a8a'); q.fillStyle = r; q.fillRect(x * 8, y * 8, 8, 8); } }
   const weave = new THREE.CanvasTexture(wc); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(9, 9); weave.anisotropy = 4;
   const carbon = new THREE.MeshPhysicalMaterial({ vertexColors: true, map: weave, roughness: 0.66, metalness: 0, clearcoat: 0.05, clearcoatRoughness: 0.4, specularIntensity: 0.55, envMapIntensity: 0.7, side: THREE.DoubleSide });
@@ -106,16 +107,16 @@ window.buildCar = function (THREE) {
 
   const body = new THREE.Group(), P = new Bag(), C = new Bag(), L = new Bag();
   // --- coque, capot moteur, pontons
-  P.add(loft([[3.03, 0.195, 0.25, 0.09, 0.085, 0, 2.6], [2.96, 0.18, 0.3, 0.135, 0.125, 0, 2.8], [2.55, 0.19, 0.42, 0.155, 0.14, 0, 3], [1.95, 0.19, 0.54, 0.17, 0.155, 0, 3], [1.35, 0.17, 0.615, 0.225, 0.2, 0, 3.2], [0.8, 0.12, 0.65, 0.31, 0.26, 0, 3.4], [0.2, 0.09, 0.66, 0.38, 0.31, 0, 3.4], [-0.35, 0.08, 0.66, 0.39, 0.3, 0, 3.2], [-0.9, 0.08, 0.6, 0.33, 0.2, 0, 3]], 48, 14), '#fff');
+  P.add(loft([[2.93, 0.16, 0.2, 0.075, 0.065, 0, 2.5], [2.87, 0.15, 0.245, 0.115, 0.095, 0, 2.6], [2.5, 0.17, 0.365, 0.135, 0.11, 0, 2.7], [1.95, 0.19, 0.51, 0.16, 0.135, 0, 2.9], [1.35, 0.17, 0.615, 0.225, 0.2, 0, 3.2], [0.8, 0.12, 0.65, 0.31, 0.26, 0, 3.4], [0.2, 0.09, 0.66, 0.38, 0.31, 0, 3.4], [-0.35, 0.08, 0.66, 0.39, 0.3, 0, 3.2], [-0.9, 0.08, 0.6, 0.33, 0.2, 0, 3]], 48, 14), '#fff');
   P.add(loft([[-0.3, 0.5, 0.985, 0.2, 0.115, 0, 2.6], [-0.42, 0.42, 1.0, 0.25, 0.12, 0, 2.6], [-0.85, 0.2, 0.955, 0.3, 0.085, 0, 2.3], [-1.35, 0.14, 0.78, 0.26, 0.06, 0, 2.2], [-1.85, 0.16, 0.55, 0.16, 0.05, 0, 2.2], [-2.3, 0.24, 0.42, 0.07, 0.05, 0, 2.2]], 34, 12), '#fff');
-  for (const s of [1, -1]) P.add(loft([[0.42, 0.33, 0.585, 0.17, 0.2, 0.5 * s, 4], [0.36, 0.3, 0.605, 0.2, 0.235, 0.51 * s, 4], [0, 0.2, 0.62, 0.19, 0.26, 0.51 * s, 3.6], [-0.55, 0.12, 0.585, 0.22, 0.25, 0.49 * s, 3], [-1.05, 0.09, 0.45, 0.24, 0.2, 0.42 * s, 2.6], [-1.5, 0.08, 0.32, 0.2, 0.14, 0.3 * s, 2.4], [-1.95, 0.1, 0.27, 0.12, 0.08, 0.2 * s, 2.2]], 32, 10), '#fff');
+  for (const s of [1, -1]) P.add(loft([[0.5, 0.45, 0.6, 0.17, 0.2, 0.53 * s, 4.5], [0.42, 0.42, 0.625, 0.17, 0.235, 0.535 * s, 4], [0.12, 0.31, 0.64, 0.12, 0.27, 0.53 * s, 3.4], [-0.35, 0.2, 0.62, 0.11, 0.275, 0.505 * s, 2.9], [-0.85, 0.12, 0.52, 0.17, 0.245, 0.45 * s, 2.6], [-1.3, 0.09, 0.355, 0.2, 0.185, 0.36 * s, 2.5], [-1.7, 0.09, 0.25, 0.16, 0.12, 0.26 * s, 2.4], [-2.02, 0.1, 0.2, 0.1, 0.07, 0.2 * s, 2.2]], 40, 12), '#fff');
   P.add(plate([[-0.95, 0.88], [-1.0, 0.96], [-2.0, 0.9], [-2.12, 0.5], [-1.6, 0.62]], 0.014, 0).applyMatrix4(new M4()), '#fff');
   { // la dérive reprend la projection de profil
     const o = P.p.length / 3, n = 200; for (let k = Math.max(0, o - n); k < o; k++) if (Math.abs(P.p[k * 3 + 2]) <= 0.0075 && P.u[k * 2] < -0.5) { const r = (P.p[k * 3] - XA) / (XB - XA), h = P.p[k * 3 + 1] / YB, right = P.n[k * 3 + 2] >= 0; P.u[k * 2] = right ? r : 1 - r; P.u[k * 2 + 1] = right ? h * 0.5 : 0.5 + h * 0.5; }
   }
   // --- entrées d'air, cockpit, pilote
   const K = '#08090b', CF = '#17191d', CF2 = '#23262c';
-  for (const s of [1, -1]) C.box(0.424, 0.455, 0.5 * s, 0.012, 0.21, 0.33, K);
+  for (const s of [1, -1]) { C.box(0.503, 0.527, 0.53 * s, 0.012, 0.115, 0.33, K); C.box(0.508, 0.527, 0.53 * s, 0.01, 0.1, 0.01, CF2); }
   C.box(-0.29, 0.83, 0, 0.02, 0.2, 0.19, K); C.box(-0.275, 0.83, 0, 0.02, 0.2, 0.012, CF2);
   C.add(new THREE.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), K, new M4().compose(new V3(0.2, 0.648, 0), new THREE.Quaternion(), new V3(0.52, 0.035, 0.235)));
   C.box(-0.2, 0.71, 0, 0.16, 0.12, 0.42, CF); for (const s of [1, -1]) C.box(0.05, 0.69, 0.235 * s, 0.6, 0.07, 0.07, CF);
@@ -131,22 +132,27 @@ window.buildCar = function (THREE) {
   [[-2.1, -0.48], [-1.35, -0.5], [-1.15, -0.66], [-0.9, -0.76], [0.2, -0.76], [0.75, -0.68], [1.1, -0.42], [1.25, -0.2]].forEach(p => fl.lineTo(...p));
   C.add(new THREE.ExtrudeGeometry(fl, { depth: 0.03, bevelEnabled: false }), CF, new M4().makeRotationX(Math.PI / 2).setPosition(0, 0.085, 0));
   for (const s of [1, -1]) { C.box(-0.1, 0.11, 0.75 * s, 1.7, 0.06, 0.012, CF2); C.box(0.95, 0.16, 0.5 * s, 0.4, 0.14, 0.012, CF2, 0.35 * s); C.box(0.95, 0.15, 0.36 * s, 0.36, 0.12, 0.012, CF2, 0.3 * s); }
-  C.box(-2.05, 0.2, 0, 0.42, 0.02, 0.94, CF, 0, -0.42); for (let k = -3; k <= 3; k++) C.box(-2.08, 0.15, k * 0.15, 0.4, 0.16, 0.012, CF2);
+  for (let k = 0; k < 6; k++) { const y = q => 0.075 + 0.19 * (q / 6) ** 1.6, x = q => -1.72 - q * 0.1; C.box((x(k) + x(k + 1)) / 2, (y(k) + y(k + 1)) / 2, 0, Math.hypot(0.1, y(k + 1) - y(k)) + 0.01, 0.014, 0.98, CF, 0, -Math.atan2(y(k + 1) - y(k), 0.1)); }
+  for (const z of [-0.49, -0.33, -0.17, 0.17, 0.33, 0.49]) C.add(plate([[-1.7, 0.05], [-1.7, 0.08], [-2.02, 0.135], [-2.32, 0.255], [-2.34, 0.2], [-2.3, 0.075], [-2.1, 0.05]], 0.01, z), CF2);
   C.add(new THREE.CylinderGeometry(0.055, 0.06, 0.3, 14, 1, true), '#6b6259', new M4().makeRotationZ(Math.PI / 2 - 0.08).setPosition(-2.3, 0.42, 0));
-  // --- aileron avant : quatre éléments
-  for (let k = 0; k < 4; k++) (k < 2 ? C : L).add(wing(0.93, s => {
-    const a = Math.abs(s), out = a * a; return [3.06 - k * 0.135 - 0.34 * a ** 1.6, 0.085 + k * 0.042 + (k ? 0.028 * k * Math.min(1, a * 2.2) * (1 - 0.45 * out) : 0), 0.19 - 0.02 * k, 0.1 + k * 0.15, 0.011];
-  }), k < 2 ? CF : k === 2 ? YEL : INK);
+  // --- aileron avant : quatre plans en flèche qui remontent vers des dérives cintrées
+  for (let k = 0; k < 4; k++) (k < 2 ? C : L).add(wing(0.945, s => {
+    const a = Math.abs(s), tip = Math.max(0, (a - 0.72) / 0.28) ** 2, mid = Math.min(1, a * 3.2); return [2.98 - k * 0.108 - 0.40 * a ** 1.25, 0.082 + k * 0.034 * (0.45 + 0.55 * mid) + 0.012 * k * mid * (1 - a) + tip * (0.012 + 0.012 * k), 0.142 - 0.012 * k, 0.08 + k * 0.13 * (0.5 + 0.5 * mid), 0.0085];
+  }, 36), k < 2 ? CF : k === 2 ? YEL : INK);
   for (const s of [1, -1]) {
-    L.add(plate([[2.84, 0.05], [2.74, 0.27], [2.28, 0.3], [2.2, 0.2], [2.24, 0.05]], 0.012, 0.945 * s), INK); L.add(plate([[2.77, 0.2], [2.74, 0.27], [2.28, 0.3], [2.23, 0.235]], 0.016, 0.945 * s), YEL); C.box(2.5, 0.05, 0.9 * s, 0.5, 0.012, 0.12, CF);
-    C.box(2.86, 0.16, 0.07 * s, 0.2, 0.12, 0.014, CF);
+    const E = [[2.63, 0.045], [2.6, 0.12], [2.5, 0.215], [2.24, 0.255], [2.12, 0.245], [2.1, 0.15], [2.16, 0.045]]; // dérive : penchée vers l'extérieur en haut
+    { const g0 = plate(E, 0.01, 0), P0 = g0.attributes.position; for (let k = 0; k < P0.count; k++) { const h = (P0.getY(k) - 0.045) / 0.21; P0.setZ(k, P0.getZ(k) + s * (0.945 + 0.045 * h * h - 0.05 * Math.max(0, (P0.getX(k) - 2.4) / 0.23))); } g0.computeVertexNormals(); L.add(g0, INK); }
+    L.box(2.27, 0.25, 0.985 * s, 0.3, 0.012, 0.014, YEL, 0, 0.09); C.box(2.34, 0.15, 0.985 * s, 0.24, 0.007, 0.07, CF2, 0, -0.18); C.box(2.36, 0.048, 0.92 * s, 0.5, 0.012, 0.1, CF);
+    for (const z of [0.3, 0.56, 0.76]) C.box(2.6 - z * 0.42, 0.135, z * s, 0.2, 0.05, 0.007, CF2, 0, -0.25);
   }
   // --- aileron arrière
-  C.add(wing(0.5, s => [-2.02, 0.80 + 0.03 * (1 - s ** 4), 0.33, 0.1, 0.02]), CF); L.add(wing(0.5, s => [-2.33, 0.9, 0.2, 0.55, 0.012]), YEL); C.add(wing(0.42, s => [-2.0, 0.4 + 0.02 * s * s, 0.24, 0.35, 0.012]), CF);
+  const tipY = s => 0.13 * Math.max(0, (Math.abs(s) - 0.8) / 0.2) ** 2.2;
+  C.add(wing(0.505, s => [-2.04, 0.79 + 0.045 * s * s - tipY(s) * 0.6, 0.31, 0.1, 0.02], 36), CF); L.add(wing(0.505, s => [-2.31, 0.915 - tipY(s), 0.2, 0.62, 0.012], 36), YEL);
+  C.add(wing(0.44, s => [-2.02, 0.38 + 0.03 * s * s, 0.2, 0.3, 0.012]), CF); C.add(wing(0.44, s => [-2.17, 0.45 + 0.03 * s * s, 0.15, 0.6, 0.01]), CF2);
   for (const s of [1, -1]) {
-    L.add(plate([[-1.92, 0.62], [-1.94, 0.93], [-2.0, 0.985], [-2.56, 1.0], [-2.56, 0.7], [-2.4, 0.42], [-2.2, 0.3], [-2.08, 0.3], [-2.12, 0.5]], 0.016, 0.51 * s), INK);
-    L.add(plate([[-2.1, 0.94], [-2.56, 0.955], [-2.56, 0.985], [-2.0, 0.97]], 0.02, 0.51 * s), TEAL);
-    C.rod([-2.1, 0.32, 0.05 * s], [-2.14, 0.8, 0.05 * s], 0.014, CF2, 2.5);
+    L.add(plate([[-2.03, 0.6], [-2.0, 0.74], [-2.02, 0.84], [-2.1, 0.905], [-2.4, 0.955], [-2.47, 0.93], [-2.485, 0.8], [-2.45, 0.66], [-2.36, 0.52], [-2.26, 0.36], [-2.16, 0.28], [-2.08, 0.3], [-2.13, 0.44]], 0.014, 0.507 * s), INK);
+    L.add(plate([[-2.12, 0.865], [-2.4, 0.915], [-2.45, 0.9], [-2.455, 0.82], [-2.4, 0.85], [-2.14, 0.8]], 0.018, 0.507 * s), TEAL);
+    C.blade([-2.06, 0.34, 0.05 * s], [-2.16, 0.79, 0.05 * s], 0.13, 0.014, CF2);
   }
   // --- détails : volant et gants, structure arrière, entrées de freins, bavettes, capteurs
   for (const s of [1, -1]) { L.add(new THREE.SphereGeometry(0.045, 10, 8), WHITE, new M4().makeScale(1, 1.2, 0.9).setPosition(0.5, 0.71, 0.12 * s)); L.rod([0.12, 0.66, 0.2 * s], [0.47, 0.7, 0.13 * s], 0.04, INK);
@@ -163,12 +169,13 @@ window.buildCar = function (THREE) {
     C.blade([0.74, 0.62, 0.27 * s], [0.71, 0.725, 0.47 * s], 0.05, 0.012, CF2); C.blade([0.66, 0.58, 0.44 * s], [0.68, 0.7, 0.55 * s], 0.04, 0.012, CF2);
     L.add(loft([[0.78, 0.715, 0.755, 0.05, 0.05, 0.545 * s, 2.4], [0.745, 0.695, 0.775, 0.085, 0.085, 0.545 * s, 3], [0.67, 0.69, 0.78, 0.092, 0.092, 0.545 * s, 4]], 8, 6), YEL); L.box(0.667, 0.735, 0.545 * s, 0.004, 0.066, 0.155, '#9fb6c4');
     // déflecteurs au-dessus des roues avant, écopes et tambours de frein
-    { const v = []; for (let k = 0; k <= 6; k++) { const a = 0.62 + k * 0.17; v.push([FX - Math.cos(a) * 0.4, 0.36 + Math.sin(a) * 0.4]); } for (let k = 0; k < 6; k++) { const [x0, y0] = v[k], [x1, y1] = v[k + 1]; C.box((x0 + x1) / 2, (y0 + y1) / 2, 0.615 * s, Math.hypot(x1 - x0, y1 - y0) + 0.006, 0.006, 0.07, CF2, 0, Math.atan2(y1 - y0, x1 - x0)); } C.blade([FX - 0.02, 0.5, 0.6 * s], [FX - 0.09, 0.745, 0.61 * s], 0.045, 0.012, CF2); }
+    { const v = []; for (let k = 0; k <= 6; k++) { const a = 0.62 + k * 0.17; v.push([FX - Math.cos(a) * 0.4, 0.36 + Math.sin(a) * 0.4]); } for (let k = 0; k < 6; k++) { const [x0, y0] = v[k], [x1, y1] = v[k + 1]; C.box((x0 + x1) / 2, (y0 + y1) / 2, 0.665 * s, Math.hypot(x1 - x0, y1 - y0) + 0.006, 0.006, 0.17, CF2, 0, Math.atan2(y1 - y0, x1 - x0)); } C.blade([FX - 0.02, 0.5, 0.6 * s], [FX - 0.09, 0.75, 0.62 * s], 0.05, 0.012, CF2); }
     for (let k = 0; k < 3; k++) C.box(-1.36 - k * 0.09, 0.5 + k * 0.02, 0.56 * s, 0.1, 0.008, 0.08, CF2, 0, 0.35);
     // lame de bord de plancher et cloisons sous l'avant du fond plat
     C.box(-0.35, 0.135, 0.79 * s, 1.25, 0.008, 0.07, CF2, 0, 0.03); for (const x of [0.2, -0.1, -0.4, -0.7, -0.92]) C.box(x, 0.11, 0.775 * s, 0.03, 0.05, 0.05, CF2); for (let k = 0; k < 3; k++) C.box(1.0 - k * 0.06, 0.13, (0.26 + k * 0.11) * s, 0.42, 0.1, 0.008, CF2, (0.18 + k * 0.1) * s);
     // lèvre d'entrée d'air des pontons, ouïes sur le dessus
-    L.box(0.43, 0.603, 0.5 * s, 0.05, 0.016, 0.42, INK); L.box(0.425, 0.46, 0.725 * s, 0.05, 0.26, 0.014, INK); for (let k = 0; k < 6; k++) C.box(-0.36 - k * 0.075, 0.603 - k * 0.0095 - (k > 3 ? 0.006 * (k - 3) : 0), 0.5 * s, 0.035, 0.012, 0.22, K, 0.25 * s, 0.12);
+    for (let k = 0; k < 7; k++) C.box(-0.32 - k * 0.075, 0.638 - k * 0.0125 - k * k * 0.0013, 0.5 * s, 0.034, 0.014, 0.2 - k * 0.008, K, 0.25 * s, 0.16 + k * 0.02);
+    C.blade([0.52, 0.6, 0.3 * s], [0.46, 0.38, 0.74 * s], 0.07, 0.014, CF2);
     // caméras de nez, jupe d'aileron arrière
     C.add(new THREE.SphereGeometry(0.03, 10, 8), CF2, new M4().makeScale(1.7, 0.7, 1).setPosition(2.45, 0.42, 0.155 * s)); C.box(-2.3, 0.44, 0.27 * s, 0.24, 0.008, 0.46, CF2, 0, -0.35);
   }
@@ -179,6 +186,10 @@ window.buildCar = function (THREE) {
   const mk = (bag, m) => { if (aoOk) for (let k = 0; k < bag.c.length / 3; k++) { const v = 0.16 + 0.84 * (ao[aoN + k] / 255) ** 1.1; for (let j = 0; j < 3; j++) bag.c[k * 3 + j] *= v; } aoN += bag.c.length / 3; const o = new THREE.Mesh(bag.build(), m); o.castShadow = o.receiveShadow = true; body.add(o); return o; };
   mk(P, paint); mk(C, carbon); mk(L, gloss);
   const rain = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.07), new THREE.MeshStandardMaterial({ color: '#400', emissive: '#ff1a10', emissiveIntensity: 0.4 })); rain.position.set(-2.38, 0.27, 0); body.add(rain);
+
+  // nom de l'écurie au dos de l'aileron arrière, face à la caméra de poursuite
+  { const c = document.createElement('canvas'); c.width = 1024; c.height = 176; const q = c.getContext('2d'); q.fillStyle = YEL; q.fillRect(0, 0, 1024, 176); q.fillStyle = INK; q.font = '800 170px "Saira Condensed","Arial Narrow",Arial,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('SOLANE', 512, 98);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.135), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12 })); m.rotation.order = 'YXZ'; m.rotation.y = -Math.PI / 2; m.rotation.x = 0.5; m.position.set(-2.447, 0.952, 0); body.add(m); }
 
   // --- roues
   const rt = document.createElement('canvas'); rt.width = rt.height = 512; const q = rt.getContext('2d'); q.translate(256, 256);

@@ -14,12 +14,12 @@
     relax: 0.32, tAmb: 24, tOpt: 98,                                                                 // longueur de relaxation, températures (°C)
   };
   const SURF = [ // adhérence, résistance au roulement, vibration
-    { mu: 1, rr: 0.012, bump: 0 }, { mu: 0.95, rr: 0.02, bump: 1 }, { mu: 0.5, rr: 0.09, bump: 0.6 }, { mu: 0.52, rr: 0.34, bump: 0.9 },
+    { mu: 1, rr: 0.012, bump: 0 }, { mu: 0.95, rr: 0.02, bump: 1 }, { mu: 0.58, rr: 0.10, bump: 0.6 }, { mu: 0.52, rr: 0.34, bump: 0.9 },
   ];
   const AIDS = {
-    assist: { name: 'Facile', tc: 0.9, abs: 0.95, esc: 1, steer: 0.45, own: 0.75, brake: true },
-    sport: { name: 'Sport', tc: 1.0, abs: 1.0, esc: 0.75, steer: 0, brake: false },
-    pilot: { name: 'Pilote', tc: 1.35, abs: 1.4, esc: 0.3, steer: 0, brake: false },
+    assist: { name: 'Facile', tc: 0.9, abs: 0.95, esc: 1, steer: 0.45, own: 0.75, brake: true, calm: 0 },
+    sport: { name: 'Sport', tc: 0.95, abs: 0.95, esc: 1, steer: 0.24, own: 0.85, brake: false, calm: 1, save: 0.7 },
+    pilot: { name: 'Pilote', tc: 1.1, abs: 1.1, esc: 0.7, steer: 0.08, own: 0.95, brake: false, calm: 0.8 },
   };
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const grip = r => Math.sin(1.45 * Math.atan(1.886 * r));       // courbe d'adhérence : maximum à 1, puis glisse
@@ -27,6 +27,8 @@
   const road = (surf, s, d) => surf === 0 ? 0.0011 * (Math.sin(s * 1.7 + d) + Math.sin(s * 3.9 - 2 * d) * 0.7) + 0.0025 * Math.sin(s * 0.31 + d * 0.4)
     : surf === 1 ? 0.022 + 0.009 * Math.sin(s * 5.6) : surf === 2 ? 0.010 * Math.sin(s * 0.9 + d) + 0.007 * Math.sin(s * 2.3 - d * 1.7) : -0.012 + 0.012 * Math.sin(s * 1.3 + d * 2);
   const heatGrip = T => 1 - Math.min(0.08, 0.0034 * Math.max(0, Math.abs(T - 98) - 14));          // plage idéale d'environ 84 à 112 °C
+  // réponse du pouce : douce autour du centre, de plus en plus à mesure que la vitesse monte
+  const curve = (x, v) => Math.sign(x) * Math.abs(x) ** (1.35 + 0.75 * clamp(v / 85, 0, 1));
   const angDiff = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   class Car {
@@ -67,13 +69,19 @@
       if (A.steer && v > 3 && this.vx > 0) st += A.steer * clamp(this.lineSteer(0.3) * (1 + 0.00015 * v * v), -mx, mx);
       if (A.esc && v > 6) st += A.esc * 0.8 * clamp(beta, -0.35, 0.35) * (Math.abs(beta) > 0.05 ? 1 : 0.3); // contre-braquage
       st = clamp(st, -0.38, 0.38);
-      this.delta += clamp(st - this.delta, -2.6 * dt, 2.6 * dt);
+      // le volant tourne moins vite à haute vitesse et le lacet est freiné : un geste brusque ne déstabilise plus la voiture
+      if (A.calm && v > 15) st -= A.calm * clamp((this.r - this.vx * t.k[L.i]) * 0.05 * clamp((v - 15) / 40, 0, 1), -0.03, 0.03);
+      const sl = 2.6 / (1 + (A.calm || 0) * 0.02 * v); this.delta += clamp(st - this.delta, -sl * dt, sl * dt);
       let thr = clamp(input.thr, 0, 1), brk = clamp(input.brk, 0, 1);
       this.autoBrake = 0;
       if (A.brake && this.vx > 12) {
         const over = this.vx - t.vsafe[t.wrap(L.i + Math.round((3 + v * 0.05) / t.ds))];
         if (over > 0) { this.autoBrake = clamp(over / 3.5, 0, 1); brk = Math.max(brk, this.autoBrake); }
         if (over > -1.5) thr *= clamp(-over / 1.5, 0, 1);
+      }
+      if (A.save && this.vx > 25) { // filet de sécurité : freine à votre place seulement quand le virage ne passe plus
+        const over = this.vx - 1.03 * t.vline[t.wrap(L.i + Math.round((3 + v * 0.06) / t.ds))];
+        if (over > 0) { this.autoBrake = A.save * clamp(over / 4, 0, 1); brk = Math.max(brk, this.autoBrake); thr *= 1 - clamp(over / 2, 0, 1); }
       }
       this.thr = thr; this.brk = brk;
       // --- moteur et boîte automatique
@@ -146,7 +154,8 @@
       this.kerb = kerb; this.offroad = off;
       if (A.esc && v > 8) { // stabilité : moment correcteur limité
         const want = clamp(this.vx * Math.tan(this.delta) / (wb + 0.0022 * v * v), -11 / v * 2.2, 11 / v * 2.2);
-        MZ += clamp((want - this.r) * 5200, -7000, 7000) * A.esc * (off > 1 ? 0.5 : 1);
+        MZ += clamp((want - this.r) * 5200, -7000, 7000) * A.esc;
+        if (A.calm) MZ -= clamp((this.r - want) * v * 28, -5000, 5000) * A.calm;
       }
       FX -= drag * Math.sign(this.vx) + CAR.m * G * t.slope[L.i] * Math.cos(this.h - Math.atan2(tz, tx));
       if (v < 0.6 && thr < 0.05 && !reverse) { FX -= this.vx * 4000; FY -= this.vy * 4000; }
@@ -187,6 +196,6 @@
     out.steer = clamp(car.lineSteer(0.22) * (1 + 0.00015 * v * v) / car.maxSteer(), -1, 1);
     out.thr = clamp(e * 0.6 + 0.35, 0, 1); out.brk = clamp(-e * 0.45 - 0.15, 0, 1); return out;
   }
-  root.Physics = { Car, CAR, AIDS, bot };
+  root.Physics = { Car, CAR, AIDS, bot, CURVE: curve };
   if (typeof module !== 'undefined') module.exports = root.Physics;
 })(typeof window !== 'undefined' ? window : globalThis);
